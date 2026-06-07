@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cashflow Companion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="theme-dark">
+
+    <!-- ═══════════════════════════════════════════
+         LOGIN / PROFILE SCREEN
+    ══════════════════════════════════════════════ -->
+    <div id="loginScreen" class="login-screen">
+      <div class="login-card">
+        <div class="login-brand">
+          <span class="brand-dollar">$</span>
+          <div>
+            <h1>Cashflow Companion</h1>
+            <p>Live game ledger</p>
+          </div>
+        </div>
+
+        <!-- Saved profiles -->
+        <div id="profilesSection">
+          <p class="login-section-label">Your profiles</p>
+          <div id="profileList" class="profile-list">
+            <!-- Populated by JS -->
+          </div>
+          <p id="noProfilesMsg" class="muted-hint" style="display:none">No profiles yet — create one below.</p>
+        </div>
+
+        <div class="login-divider"><span>or create profile</span></div>
+
+        <!-- Create new profile -->
+        <div class="login-form">
+          <label>
+            <span>Name</span>
+            <input id="loginName" placeholder="Your name" autocomplete="name" />
+          </label>
+          <label>
+            <span>Profession (optional)</span>
+            <input id="loginProfession" placeholder="e.g. Engineer" />
+          </label>
+          <label>
+            <span>Starting cash ($)</span>
+            <input id="loginCash" type="number" value="0" step="1" />
+          </label>
+          <button id="createProfileBtn" class="primary-button" type="button">Create &amp; Enter</button>
+        </div>
+
+        <p class="login-footnote">Profiles are saved in this browser. Each player logs in on their own device or tab.</p>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         MAIN APP SHELL
+    ══════════════════════════════════════════════ -->
+    <div id="appShell" class="app-shell" style="display:none">
+
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">$</div>
+          <div>
+            <h1>Cashflow Companion</h1>
+            <p>Live game ledger</p>
+          </div>
+        </div>
+
+        <!-- Logged-in user badge -->
+        <div class="current-user-panel">
+          <div id="currentUserAvatar" class="avatar"></div>
+          <div class="current-user-info">
+            <strong id="currentUserName">—</strong>
+            <span id="currentUserProfession" class="muted-hint">—</span>
+          </div>
+          <button id="switchUserBtn" class="icon-button" title="Switch profile">⇄</button>
+        </div>
+
+        <section class="panel room-panel">
+          <div class="panel-title">
+            <span>Room</span>
+            <button class="icon-button" id="newRoomBtn" type="button" title="New room">+</button>
+          </div>
+          <label>
+            Room code
+            <div class="inline-control">
+              <input id="roomCodeInput" maxlength="8" autocomplete="off" placeholder="ABC123" />
+              <button id="joinRoomBtn" type="button">Join</button>
+            </div>
+          </label>
+          <p class="small-copy">Share the code so others can join. Data syncs across tabs on the same browser.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <span>Players</span>
+            <span id="playerCount" class="badge">0</span>
+          </div>
+          <div id="playerList" class="player-list"></div>
+        </section>
+
+        <section class="panel compact">
+          <div class="panel-title">
+            <span>Dark mode</span>
+            <label class="switch">
+              <input id="darkModeToggle" type="checkbox" checked />
+              <span></span>
+            </label>
+          </div>
+          <p class="small-copy">Data auto-saved to this browser.</p>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Room <span id="currentRoomLabel">—</span></p>
+            <h2 id="activePlayerHeading">Set up your game</h2>
+          </div>
+          <div class="top-actions">
+            <button id="paydayBtn" class="primary-button" type="button">💰 Payday</button>
+            <button id="transactionBtn" type="button">Transaction</button>
+          </div>
+        </header>
+
+        <!-- Metrics -->
+        <section class="metric-grid" aria-label="Financial summary">
+          <article class="metric">
+            <span>Cash Balance</span>
+            <strong id="cashMetric">$0</strong>
+          </article>
+          <article class="metric">
+            <span>Total Income</span>
+            <strong id="incomeMetric" class="positive">$0</strong>
+          </article>
+          <article class="metric">
+            <span>Total Expenses</span>
+            <strong id="expenseMetric" class="negative">$0</strong>
+          </article>
+          <article class="metric emphasis">
+            <span>Monthly Cash Flow</span>
+            <strong id="cashflowMetric">$0</strong>
+          </article>
+          <article class="metric">
+            <span>Passive Income</span>
+            <strong id="passiveMetric" class="positive">$0</strong>
+          </article>
+          <article class="metric">
+            <span>Freedom Status</span>
+            <strong id="freedomMetric">Not Yet</strong>
+          </article>
+        </section>
+
+        <div class="content-grid">
+          <!-- Financial Statement -->
+          <section class="workspace-panel statement-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Player</p>
+                <h3>Financial Statement</h3>
+              </div>
+              <button id="saveStatementBtn" class="primary-button small-btn" type="button">Save</button>
+            </div>
+            <div class="form-grid">
+              <label>
+                Player name
+                <input id="playerNameInput" />
+              </label>
+              <label>
+                Profession
+                <input id="professionInput" />
+              </label>
+              <label>
+                Cash balance ($)
+                <input id="cashInput" type="number" step="1" />
+              </label>
+            </div>
+            <div class="statement-columns">
+              <div>
+                <h4>Income</h4>
+                <div id="incomeFields" class="number-fields"></div>
+              </div>
+              <div>
+                <h4>Expenses</h4>
+                <div id="expenseFields" class="number-fields"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Leaderboard -->
+          <section class="workspace-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Room</p>
+                <h3>Leaderboard</h3>
+              </div>
+              <select id="leaderboardSelect">
+                <option value="cash">Cash Balance</option>
+                <option value="cashflow">Monthly Cash Flow</option>
+                <option value="freedom">Closest to Freedom</option>
+              </select>
+            </div>
+            <div id="leaderboard" class="leaderboard"></div>
+          </section>
+        </div>
+
+        <!-- Assets & Liabilities -->
+        <div class="content-grid lower-grid">
+          <section class="workspace-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Portfolio</p>
+                <h3>Assets</h3>
+              </div>
+              <button id="addAssetBtn" type="button">Add Asset</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th><th>Qty</th><th>Purchase</th><th>Value</th><th>Cash Flow</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="assetsTable"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="workspace-panel">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Debts</p>
+                <h3>Liabilities</h3>
+              </div>
+              <button id="addLiabilityBtn" type="button">Add Liability</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th><th>Balance</th><th>Payment</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="liabilitiesTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- Transactions -->
+        <section class="workspace-panel transactions-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Ledger</p>
+              <h3>Recent Transactions</h3>
+            </div>
+            <button id="exportBtn" type="button">Export JSON</button>
+          </div>
+          <div id="transactionsList" class="transactions"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ═══════════════════════════════════════════
+         DIALOGS
+    ══════════════════════════════════════════════ -->
+
+    <!-- Asset dialog -->
+    <dialog id="assetDialog">
+      <form method="dialog" class="dialog-body">
+        <h3>Add asset</h3>
+        <label>Name<input id="assetName" required placeholder="e.g. Duplex" /></label>
+        <label>Quantity<input id="assetQty" type="number" value="1" step="1" /></label>
+        <label>Purchase price ($)<input id="assetPrice" type="number" value="0" step="1" /></label>
+        <label>Current value ($)<input id="assetValue" type="number" value="0" step="1" /></label>
+        <label>Monthly cash flow ($)<input id="assetCashFlow" type="number" value="0" step="1" /></label>
+        <div class="dialog-actions">
+          <button value="cancel" type="submit">Cancel</button>
+          <button id="confirmAssetBtn" class="primary-button" type="button">Add Asset</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Liability dialog -->
+    <dialog id="liabilityDialog">
+      <form method="dialog" class="dialog-body">
+        <h3>Add liability</h3>
+        <label>Name<input id="liabName" required placeholder="e.g. Mortgage" /></label>
+        <label>Outstanding balance ($)<input id="liabBalance" type="number" value="0" step="1" /></label>
+        <label>Monthly payment ($)<input id="liabPayment" type="number" value="0" step="1" /></label>
+        <div class="dialog-actions">
+          <button value="cancel" type="submit">Cancel</button>
+          <button id="confirmLiabBtn" class="primary-button" type="button">Add Liability</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Transaction dialog -->
+    <dialog id="transactionDialog">
+      <form method="dialog" class="dialog-body">
+        <h3>Record transaction</h3>
+        <label>
+          Type
+          <select id="transactionType">
+            <option>Asset Purchase</option>
+            <option>Asset Sale</option>
+            <option>Dividend Received</option>
+            <option>Expense Payment</option>
+            <option>Debt Repayment</option>
+            <option>Windfall</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Description<input id="transactionDescription" /></label>
+        <label>Amount ($)<input id="transactionAmount" type="number" step="1" /></label>
+        <div class="dialog-actions">
+          <button value="cancel" type="submit">Cancel</button>
+          <button id="confirmTransaction" class="primary-button" type="button">Record</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete profile confirm -->
+    <dialog id="deleteProfileDialog">
+      <div class="dialog-body">
+        <h3>Delete profile?</h3>
+        <p id="deleteProfileMsg" class="small-copy"></p>
+        <div class="dialog-actions">
+          <button id="cancelDeleteBtn" type="button">Cancel</button>
+          <button id="confirmDeleteBtn" class="danger-button" type="button">Delete</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
